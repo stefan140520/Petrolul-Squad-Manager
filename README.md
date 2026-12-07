@@ -201,3 +201,17 @@ Reset to the test data: `docker compose down -v`, then `docker compose up -d`.
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
 - [ ] Stage 11: authentication with JWT
+
+## Stage 10 Checklist
+
+| ID | Requirement | Where (permalink) | How to check |
+| --- | --- | --- | --- |
+| S10-R1 | three tables with primary and foreign keys | [database/schema.sql#L19-L48](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/2469a6a9c8a03abf805a32915ff9e1370e497fc0/database/schema.sql#L19-L48) | read |
+| S10-R2 | data survives server and container restart | [docker-compose.yml (volume)](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/2469a6a9c8a03abf805a32915ff9e1370e497fc0/docker-compose.yml#L17-L21) | restart, refresh |
+| S10-R3 | list shows the squad name via JOIN | [routes/jucatori.js (SELECT_JUCATOR)](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/2469a6a9c8a03abf805a32915ff9e1370e497fc0/backend/src/routes/jucatori.js#L10-L17) | open the list |
+| S10-R4 | add, edit, toggle, delete from the UI | [JucatorDetaliuPage.jsx#L44-L59](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/2469a6a9c8a03abf805a32915ff9e1370e497fc0/frontend/src/pages/JucatorDetaliuPage.jsx#L44-L59), [buttons](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/2469a6a9c8a03abf805a32915ff9e1370e497fc0/frontend/src/pages/JucatorDetaliuPage.jsx#L154-L169), [JucatoriPage.jsx (add, toggle)](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/2469a6a9c8a03abf805a32915ff9e1370e497fc0/frontend/src/pages/JucatoriPage.jsx#L44-L66) | try each |
+| S10-R5 | no SQL built from client values | [routes/jucatori.js (all queries use ?)](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/2469a6a9c8a03abf805a32915ff9e1370e497fc0/backend/src/routes/jucatori.js#L24-L112) | search for ${ in queries |
+| S10-R6 | .env not on GitHub, app user is not root | [.gitignore](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/2469a6a9c8a03abf805a32915ff9e1370e497fc0/.gitignore#L5-L6), [backend/.env.example](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/2469a6a9c8a03abf805a32915ff9e1370e497fc0/backend/.env.example#L7) | repo file list |
+| S10-R7 | compose up starts the DB, down -v resets it | [docker-compose.yml](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/2469a6a9c8a03abf805a32915ff9e1370e497fc0/docker-compose.yml) | run both |
+| S10-R8 | README Stage 10 section + AI log | [README.md](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/2469a6a9c8a03abf805a32915ff9e1370e497fc0/README.md#L184-L203), [ai-log/etapa-10.md](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/main/ai-log/etapa-10.md) | read |
+| S10-R9 | commit "Stage 10" pushed | [Commit Stage 10](https://github.com/stefan140520/Petrolul-Squad-Manager/commit/2469a6a9c8a03abf805a32915ff9e1370e497fc0) | commit history |
