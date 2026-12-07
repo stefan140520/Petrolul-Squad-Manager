@@ -230,3 +230,17 @@ After changing the schema: `docker compose down -v`, then `docker compose up -d`
 - [x] Stage 10: MariaDB and full CRUD
 - [x] Stage 11: authentication with JWT
 - [ ] Stage 12: Docker Compose
+
+## Stage 11 Checklist
+
+| ID | Requirement | Where (permalink) | How to check |
+| --- | --- | --- | --- |
+| S11-R1 | register creates an account; password stored only as a bcrypt hash | [routes/auth.js#L27-L54](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/2d1da16f69d6a6b36cbe10c59b78e4753a76f2f2/backend/src/routes/auth.js#L27-L54) | SELECT parola_hash FROM users |
+| S11-R2 | wrong login returns 401 with a message that does not say what was wrong | [routes/auth.js#L57-L73](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/2d1da16f69d6a6b36cbe10c59b78e4753a76f2f2/backend/src/routes/auth.js#L57-L73) | wrong password, unknown email |
+| S11-R3 | protected route returns 401 without token | [app.js#L24](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/2d1da16f69d6a6b36cbe10c59b78e4753a76f2f2/backend/src/app.js#L24), [middleware/auth.js](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/2d1da16f69d6a6b36cbe10c59b78e4753a76f2f2/backend/src/middleware/auth.js#L4-L18) | curl without header |
+| S11-R4 | two users see different lists | [routes/jucatori.js (req.user.id)](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/2d1da16f69d6a6b36cbe10c59b78e4753a76f2f2/backend/src/routes/jucatori.js#L48-L55), [demo data](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/2d1da16f69d6a6b36cbe10c59b78e4753a76f2f2/database/schema.sql#L53-L70) | log in as Ana, then Bogdan |
+| S11-R5 | another user's item gives 404 on read, update and delete | [routes/jucatori.js#L33-L45 (loadJucator)](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/2d1da16f69d6a6b36cbe10c59b78e4753a76f2f2/backend/src/routes/jucatori.js#L33-L45) | curl with Ana's token on Bogdan's id |
+| S11-R6 | user_id comes only from req.user.id | [routes/jucatori.js](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/2d1da16f69d6a6b36cbe10c59b78e4753a76f2f2/backend/src/routes/jucatori.js#L7-L8) | search for DEMO_USER_ID, req.body.user_id |
+| S11-R7 | refresh keeps the session, logout closes it | [AuthContext.jsx#L11-L25](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/2d1da16f69d6a6b36cbe10c59b78e4753a76f2f2/frontend/src/auth/AuthContext.jsx#L11-L25), [Layout.jsx (logout)](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/2d1da16f69d6a6b36cbe10c59b78e4753a76f2f2/frontend/src/components/Layout.jsx#L20-L23) | refresh, then Ieșire |
+| S11-R8 | README Stage 11 section + AI log | [README.md](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/2d1da16f69d6a6b36cbe10c59b78e4753a76f2f2/README.md#L219-L232), [ai-log/etapa-11.md](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/main/ai-log/etapa-11.md) | read |
+| S11-R9 | commit "Stage 11" pushed | [Commit Stage 11](https://github.com/stefan140520/Petrolul-Squad-Manager/commit/2d1da16f69d6a6b36cbe10c59b78e4753a76f2f2) | commit history |
