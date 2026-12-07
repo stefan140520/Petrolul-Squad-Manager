@@ -23,6 +23,13 @@
   color: var(--text);
 }
 
+.form input:focus,
+.form select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
 .form input[aria-invalid="true"] {
   border-color: var(--danger);
 }

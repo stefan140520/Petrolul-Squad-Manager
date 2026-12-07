@@ -215,3 +215,18 @@ Reset to the test data: `docker compose down -v`, then `docker compose up -d`.
 | S10-R7 | compose up starts the DB, down -v resets it | [docker-compose.yml](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/2469a6a9c8a03abf805a32915ff9e1370e497fc0/docker-compose.yml) | run both |
 | S10-R8 | README Stage 10 section + AI log | [README.md](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/2469a6a9c8a03abf805a32915ff9e1370e497fc0/README.md#L184-L203), [ai-log/etapa-10.md](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/main/ai-log/etapa-10.md) | read |
 | S10-R9 | commit "Stage 10" pushed | [Commit Stage 10](https://github.com/stefan140520/Petrolul-Squad-Manager/commit/2469a6a9c8a03abf805a32915ff9e1370e497fc0) | commit history |
+
+## Stage 11: authentication
+Register and login with hashed passwords (bcrypt) and JWT. Every player belongs
+to a coach, and the user id always comes from the token, never from the request
+body. Demo accounts: ana@petrolul.local and bogdan@petrolul.local,
+password parola123.
+
+`backend/.env` needs `JWT_SECRET` (at least 32 characters), generated with:
+`node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
+After changing the schema: `docker compose down -v`, then `docker compose up -d`.
+
+## Status
+- [x] Stage 10: MariaDB and full CRUD
+- [x] Stage 11: authentication with JWT
+- [ ] Stage 12: Docker Compose

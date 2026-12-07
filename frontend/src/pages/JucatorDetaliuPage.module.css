@@ -15,23 +15,56 @@
   text-decoration: underline;
 }
 
+/* Antetul fișei: avatar în culoarea postului, nume, subtitlu și emblema */
 .headerRow {
+  --post-color: var(--accent);
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 18px;
+  gap: 16px;
+  margin: 0 -20px 18px;
+  padding: 16px 20px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--post-color) 22%, transparent),
+    transparent 75%
+  );
+  border-left: 5px solid var(--post-color);
+}
+
+.headerRow[data-post="portar"] {
+  --post-color: var(--portar);
+}
+
+.headerRow[data-post="fundas"] {
+  --post-color: var(--fundas);
+}
+
+.headerRow[data-post="mijlocas"] {
+  --post-color: var(--mijlocas);
+}
+
+.headerRow[data-post="atacant"] {
+  --post-color: var(--atacant);
 }
 
 .emblem {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
   object-fit: contain;
   border-radius: 8px;
+  opacity: 0.9;
 }
 
 .title {
   margin: 0;
   font-size: 1.5rem;
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
 }
 
 .done {

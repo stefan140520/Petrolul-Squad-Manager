@@ -55,7 +55,8 @@
   background: rgba(255, 255, 255, 0.12);
 }
 
-.active {
+.active,
+.active:hover {
   opacity: 1;
   background: var(--accent);
   color: #0f172a;
@@ -87,4 +88,29 @@
   color: #cbd5e1;
   padding: 24px 16px;
   font-size: 0.9rem;
+}
+/* Etapa 11: numele antrenorului și butonul de ieșire */
+.user {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 12px 3px 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.logout {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  color: #fff;
+  border-radius: 8px;
+  padding: 5px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.logout:hover {
+  background: rgba(255, 255, 255, 0.15);
 }

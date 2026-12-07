@@ -4,8 +4,8 @@ import { parseId, valideazaJucator } from "../validation.js";
 
 const router = Router();
 
-// Etapa 10: utilizator demo fix. În Etapa 11 este înlocuit cu id-ul din token.
-const DEMO_USER_ID = 1;
+// Regula de proprietate: fiecare interogare filtrează după req.user.id,
+// adică după id-ul din token, niciodată după un user_id trimis de client.
 
 // JOIN cu loturi, ca răspunsul să conțină și numele lotului.
 // LEFT JOIN păstrează și jucătorii fără lot (lot_nume = NULL).
@@ -36,7 +36,7 @@ async function loadJucator(req, res) {
     res.status(400).json({ error: "Id invalid" });
     return null;
   }
-  const jucator = await getJucator(id, DEMO_USER_ID);
+  const jucator = await getJucator(id, req.user.id);
   if (!jucator) {
     res.status(404).json({ error: "Jucătorul nu există" });
     return null;
@@ -49,7 +49,7 @@ router.get("/", async (req, res) => {
   const [rows] = await pool.query(
     `${SELECT_JUCATOR} WHERE j.user_id = ?
      ORDER BY j.rezerva ASC, j.created_at DESC, j.id DESC`,
-    [DEMO_USER_ID]
+    [req.user.id]
   );
   res.json(rows.map(mapJucator));
 });
@@ -70,9 +70,9 @@ router.post("/", async (req, res) => {
   const [result] = await pool.query(
     `INSERT INTO jucatori (user_id, lot_id, nume, rezerva, post)
      VALUES (?, ?, ?, ?, ?)`,
-    [DEMO_USER_ID, date.lot_id, date.nume, date.rezerva, date.post]
+    [req.user.id, date.lot_id, date.nume, date.rezerva, date.post]
   );
-  res.status(201).json(await getJucator(result.insertId, DEMO_USER_ID));
+  res.status(201).json(await getJucator(result.insertId, req.user.id));
 });
 
 // PATCH /jucatori/:id (modificare parțială)
@@ -95,9 +95,9 @@ router.patch("/:id", async (req, res) => {
   const set = coloane.map((col) => `${col} = ?`).join(", ");
   await pool.query(
     `UPDATE jucatori SET ${set} WHERE id = ? AND user_id = ?`,
-    [...coloane.map((col) => date[col]), jucator.id, DEMO_USER_ID]
+    [...coloane.map((col) => date[col]), jucator.id, req.user.id]
   );
-  res.json(await getJucator(jucator.id, DEMO_USER_ID));
+  res.json(await getJucator(jucator.id, req.user.id));
 });
 
 // DELETE /jucatori/:id
@@ -106,7 +106,7 @@ router.delete("/:id", async (req, res) => {
   if (!jucator) return;
   await pool.query("DELETE FROM jucatori WHERE id = ? AND user_id = ?", [
     jucator.id,
-    DEMO_USER_ID,
+    req.user.id,
   ]);
   res.status(204).end();
 });

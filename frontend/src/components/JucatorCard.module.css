@@ -1,24 +1,49 @@
 .card {
+  --post-color: var(--accent);
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 14px 16px;
+  padding: 12px 16px;
   border: 1px solid var(--border);
+  border-left: 5px solid var(--post-color);
   border-radius: 10px;
   background: var(--card);
-  transition: border-color 0.15s, background-color 0.15s;
+  transition: border-color 0.15s, background-color 0.15s, transform 0.15s,
+    box-shadow 0.15s;
+  animation: apare 0.25s ease-out both;
+}
+
+/* Bordura din stânga are culoarea postului */
+.card[data-post="portar"] {
+  --post-color: var(--portar);
+}
+
+.card[data-post="fundas"] {
+  --post-color: var(--fundas);
+}
+
+.card[data-post="mijlocas"] {
+  --post-color: var(--mijlocas);
+}
+
+.card[data-post="atacant"] {
+  --post-color: var(--atacant);
 }
 
 .card:hover {
   border-color: var(--accent);
+  border-left-color: var(--post-color);
   background: var(--accent-soft);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
 }
 
 .main {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
 }
 
 .main input[type="checkbox"] {
@@ -26,13 +51,7 @@
   height: 18px;
   accent-color: var(--accent);
   cursor: pointer;
-}
-
-.emblem {
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
-  border-radius: 6px;
+  flex-shrink: 0;
 }
 
 .title {
@@ -57,6 +76,7 @@
   text-decoration: line-through;
   color: var(--muted);
 }
+
 /* Etapa 10: eticheta lotului, lângă badge-ul postului */
 .lot {
   display: inline-block;
@@ -66,4 +86,22 @@
   border: 1px solid var(--border);
   border-radius: 999px;
   color: var(--muted);
+}
+
+@keyframes apare {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+    transition: none;
+  }
+
+  .card:hover {
+    transform: none;
+  }
 }

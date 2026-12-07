@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import jucatoriRouter from "./routes/jucatori.js";
 import loturiRouter from "./routes/loturi.js";
+import authRouter from "./routes/auth.js";
+import { requireAuth } from "./middleware/auth.js";
 
 const app = express();
 
@@ -16,7 +18,10 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
-app.use("/jucatori", jucatoriRouter);
+app.use("/auth", authRouter);
+
+// Tot ce e sub /jucatori cere un token valid
+app.use("/jucatori", requireAuth, jucatoriRouter);
 app.use("/loturi", loturiRouter);
 
 // Rută necunoscută

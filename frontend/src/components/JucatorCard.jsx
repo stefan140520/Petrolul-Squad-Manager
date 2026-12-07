@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import Avatar from "./Avatar.jsx";
 import { ETICHETE_POSTURI } from "../constants.js";
 import styles from "./JucatorCard.module.css";
 
@@ -8,6 +9,7 @@ export default function JucatorCard({ jucator, onToggle, onDelete }) {
       className={jucator.rezerva ? `${styles.card} ${styles.done}` : styles.card}
       data-testid="item"
       data-id={jucator.id}
+      data-post={jucator.post}
     >
       <div className={styles.main}>
         <input
@@ -15,14 +17,11 @@ export default function JucatorCard({ jucator, onToggle, onDelete }) {
           checked={jucator.rezerva}
           onChange={() => onToggle(jucator.id)}
           aria-label={`Marchează ${jucator.nume}`}
+          title={jucator.rezerva ? "Rezervă (debifează pentru titular)" : "Titular (bifează pentru rezervă)"}
           data-testid="item-toggle"
         />
 
-        <img
-          src="/emblema.jpg"
-          alt="Emblema Petrolul"
-          className={styles.emblem}
-        />
+        <Avatar nume={jucator.nume} post={jucator.post} />
 
         <div>
           <Link

@@ -1,4 +1,4 @@
--- Schema Petrolul Squad Manager, Etapa 10
+-- Schema Petrolul Squad Manager, Etapele 10-11
 -- Rulează automat la prima pornire a containerului de MariaDB
 -- (montat în /docker-entrypoint-initdb.d prin docker-compose.yml)
 -- Adaptare față de ghid: tasks -> jucatori, categorii -> loturi,
@@ -50,16 +50,21 @@ CREATE TABLE jucatori (
 -- Date inițiale
 INSERT INTO loturi (nume) VALUES ('Prima echipă'), ('Echipa a doua'), ('U21');
 
--- Etapa 10: utilizator demo; autentificarea vine în Etapa 11 (parola nu este folosită încă)
-INSERT INTO users (id, nume, email, parola_hash)
-VALUES (1, 'Antrenor Demo', 'demo@petrolul.local', 'not-set-until-s11');
+-- Antrenori demo, parola pentru amândoi: parola123 (hash bcrypt, cost 10)
+INSERT INTO users (id, nume, email, parola_hash) VALUES
+  (1, 'Ana Demo', 'ana@petrolul.local',
+    '$2b$10$0RmkmBiiWuP20JDtEwEB8O2o399cJAt6k9N06CRqpTyqDdO6f.Sda'),
+  (2, 'Bogdan Demo', 'bogdan@petrolul.local',
+    '$2b$10$0RmkmBiiWuP20JDtEwEB8O2o399cJAt6k9N06CRqpTyqDdO6f.Sda');
 
+-- Jucători diferiți pentru fiecare antrenor, ca separarea datelor să se vadă:
+-- Ana are prima echipă, Bogdan are echipa a doua și U21
 INSERT INTO jucatori (user_id, lot_id, nume, rezerva, post) VALUES
   (1, 1, 'Lukas Zima', FALSE, 'portar'),
   (1, 1, 'N''Lundulu Dan', FALSE, 'fundas'),
   (1, 1, 'Paul Papp', FALSE, 'fundas'),
   (1, 1, 'Sergiu Hanca', FALSE, 'mijlocas'),
   (1, 1, 'Martins Rodrigo', FALSE, 'atacant'),
-  (1, 2, 'Lucho Vega', TRUE, 'atacant'),
-  (1, 3, 'Tutu Mark', TRUE, 'mijlocas'),
-  (1, NULL, 'Gheorghe Grozav', FALSE, 'atacant');
+  (1, NULL, 'Gheorghe Grozav', FALSE, 'atacant'),
+  (2, 2, 'Lucho Vega', TRUE, 'atacant'),
+  (2, 3, 'Tutu Mark', TRUE, 'mijlocas');

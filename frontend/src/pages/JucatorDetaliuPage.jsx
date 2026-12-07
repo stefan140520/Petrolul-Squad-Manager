@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import JucatorForm from "../components/JucatorForm.jsx";
+import Avatar from "../components/Avatar.jsx";
 import {
   deleteJucator,
   fetchJucator,
@@ -102,20 +103,27 @@ export default function JucatorDetaliuPage() {
         </>
       ) : (
         <>
-          <div className={styles.headerRow}>
+          <div className={styles.headerRow} data-post={jucator.post}>
+            <Avatar nume={jucator.nume} post={jucator.post} size="lg" />
+            <div>
+              <h2
+                className={
+                  jucator.rezerva ? `${styles.title} ${styles.done}` : styles.title
+                }
+                data-testid="detail-title"
+              >
+                {jucator.nume}
+              </h2>
+              <p className={styles.subtitle}>
+                {ETICHETE_POSTURI[jucator.post]} · {jucator.lot_nume ?? "Fără lot"} ·{" "}
+                {jucator.rezerva ? "Rezervă" : "Titular"}
+              </p>
+            </div>
             <img
               src="/emblema.jpg"
               alt="Emblema Petrolul"
               className={styles.emblem}
             />
-            <h2
-              className={
-                jucator.rezerva ? `${styles.title} ${styles.done}` : styles.title
-              }
-              data-testid="detail-title"
-            >
-              {jucator.nume}
-            </h2>
           </div>
 
           <dl className={styles.fields}>
