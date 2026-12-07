@@ -1,74 +1,113 @@
 import { Router } from "express";
+import { pool } from "../db.js";
 import { parseId, valideazaJucator } from "../validation.js";
 
 const router = Router();
 
-// Etapa 9: datele stau în memorie și se pierd la repornire (Etapa 10 le mută în MariaDB)
-let jucatori = [
-  { id: 1, nume: "Lukas Zima", post: "portar", rezerva: false },
-  { id: 2, nume: "N'Lundulu Dan", post: "fundas", rezerva: false },
-  { id: 3, nume: "Paul Papp", post: "fundas", rezerva: false },
-  { id: 4, nume: "Sergiu Hanca", post: "mijlocas", rezerva: false },
-  { id: 5, nume: "Martins Rodrigo", post: "atacant", rezerva: false },
-  { id: 6, nume: "Lucho Vega", post: "atacant", rezerva: true },
-  { id: 7, nume: "Tutu Mark", post: "mijlocas", rezerva: true },
-];
-let nextId = 8;
+// Etapa 10: utilizator demo fix. În Etapa 11 este înlocuit cu id-ul din token.
+const DEMO_USER_ID = 1;
 
-// Validează :id și găsește elementul, sau răspunde cu 400 / 404
-function gasesteIndex(req, res) {
+// JOIN cu loturi, ca răspunsul să conțină și numele lotului.
+// LEFT JOIN păstrează și jucătorii fără lot (lot_nume = NULL).
+const SELECT_JUCATOR = `
+  SELECT j.id, j.nume, j.rezerva, j.post, j.lot_id,
+         l.nume AS lot_nume, j.created_at
+  FROM jucatori j
+  LEFT JOIN loturi l ON l.id = j.lot_id
+`;
+
+// MariaDB întoarce BOOLEAN ca 0 sau 1
+function mapJucator(row) {
+  return { ...row, rezerva: Boolean(row.rezerva) };
+}
+
+async function getJucator(id, userId) {
+  const [rows] = await pool.query(
+    `${SELECT_JUCATOR} WHERE j.id = ? AND j.user_id = ?`,
+    [id, userId]
+  );
+  return rows.length ? mapJucator(rows[0]) : null;
+}
+
+// Validează :id și încarcă jucătorul, sau răspunde cu 400 / 404
+async function loadJucator(req, res) {
   const id = parseId(req.params.id);
   if (!id) {
     res.status(400).json({ error: "Id invalid" });
-    return -1;
+    return null;
   }
-  const index = jucatori.findIndex((j) => j.id === id);
-  if (index === -1) {
+  const jucator = await getJucator(id, DEMO_USER_ID);
+  if (!jucator) {
     res.status(404).json({ error: "Jucătorul nu există" });
+    return null;
   }
-  return index;
+  return jucator;
 }
 
 // GET /jucatori
-router.get("/", (req, res) => {
-  res.json(jucatori);
+router.get("/", async (req, res) => {
+  const [rows] = await pool.query(
+    `${SELECT_JUCATOR} WHERE j.user_id = ?
+     ORDER BY j.rezerva ASC, j.created_at DESC, j.id DESC`,
+    [DEMO_USER_ID]
+  );
+  res.json(rows.map(mapJucator));
 });
 
 // GET /jucatori/:id
-router.get("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
-  res.json(jucatori[index]);
+router.get("/:id", async (req, res) => {
+  const jucator = await loadJucator(req, res);
+  if (jucator) res.json(jucator);
 });
 
 // POST /jucatori
-router.post("/", (req, res) => {
+router.post("/", async (req, res) => {
   const { erori, date } = valideazaJucator(req.body ?? {});
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
-  const jucator = { id: nextId++, ...date };
-  jucatori.push(jucator);
-  res.status(201).json(jucator);
+  // Semnele de întrebare țin datele în afara textului SQL: fără SQL injection
+  const [result] = await pool.query(
+    `INSERT INTO jucatori (user_id, lot_id, nume, rezerva, post)
+     VALUES (?, ?, ?, ?, ?)`,
+    [DEMO_USER_ID, date.lot_id, date.nume, date.rezerva, date.post]
+  );
+  res.status(201).json(await getJucator(result.insertId, DEMO_USER_ID));
 });
 
 // PATCH /jucatori/:id (modificare parțială)
-router.patch("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
+router.patch("/:id", async (req, res) => {
+  const jucator = await loadJucator(req, res);
+  if (!jucator) return;
+
   const { erori, date } = valideazaJucator(req.body ?? {}, { partial: true });
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
-  jucatori[index] = { ...jucatori[index], ...date };
-  res.json(jucatori[index]);
+
+  // Numele coloanelor vin din cheile acceptate de valideazaJucator,
+  // nu din ce trimite clientul; valorile rămân parametri (?)
+  const coloane = Object.keys(date);
+  if (coloane.length === 0) {
+    return res.status(400).json({ error: "Nimic de actualizat" });
+  }
+
+  const set = coloane.map((col) => `${col} = ?`).join(", ");
+  await pool.query(
+    `UPDATE jucatori SET ${set} WHERE id = ? AND user_id = ?`,
+    [...coloane.map((col) => date[col]), jucator.id, DEMO_USER_ID]
+  );
+  res.json(await getJucator(jucator.id, DEMO_USER_ID));
 });
 
 // DELETE /jucatori/:id
-router.delete("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
-  jucatori.splice(index, 1);
+router.delete("/:id", async (req, res) => {
+  const jucator = await loadJucator(req, res);
+  if (!jucator) return;
+  await pool.query("DELETE FROM jucatori WHERE id = ? AND user_id = ?", [
+    jucator.id,
+    DEMO_USER_ID,
+  ]);
   res.status(204).end();
 });
 

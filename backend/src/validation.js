@@ -38,6 +38,16 @@ export function valideazaJucator(body, { partial = false } = {}) {
     date.rezerva = false;
   }
 
+  // null sau lipsă înseamnă fără lot
+  if (!partial || body.lot_id !== undefined) {
+    const l = body.lot_id ?? null;
+    if (l !== null && (!Number.isInteger(l) || l <= 0)) {
+      erori.push("lot_id trebuie să fie un id valid sau null");
+    } else {
+      date.lot_id = l;
+    }
+  }
+
   return { erori, date };
 }
 

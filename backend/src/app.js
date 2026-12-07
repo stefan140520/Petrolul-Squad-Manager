@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import jucatoriRouter from "./routes/jucatori.js";
+import loturiRouter from "./routes/loturi.js";
 
 const app = express();
 
@@ -16,6 +17,7 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/jucatori", jucatoriRouter);
+app.use("/loturi", loturiRouter);
 
 // Rută necunoscută
 app.use((req, res) => {
@@ -24,6 +26,10 @@ app.use((req, res) => {
 
 // Tratare centralizată a erorilor (Express 5 trimite aici și erorile async)
 app.use((err, req, res, next) => {
+  // Cheie străină invalidă, de exemplu lot_id inexistent
+  if (err.code === "ER_NO_REFERENCED_ROW_2") {
+    return res.status(400).json({ error: "Lotul nu există" });
+  }
   console.error(err);
   const status = err.status || 500;
   res

@@ -35,6 +35,9 @@ export default function JucatorCard({ jucator, onToggle, onDelete }) {
           <span className={`badge badge-${jucator.post}`}>
             {ETICHETE_POSTURI[jucator.post]}
           </span>
+          {jucator.lot_nume && (
+            <span className={styles.lot}>{jucator.lot_nume}</span>
+          )}
         </div>
       </div>
 

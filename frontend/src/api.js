@@ -41,3 +41,8 @@ export function deleteJucator(id) {
     method: "DELETE",
   });
 }
+
+// Etapa 10: loturile vin din a doua tabelă (GET /loturi)
+export function fetchLoturi() {
+  return request("/loturi");
+}

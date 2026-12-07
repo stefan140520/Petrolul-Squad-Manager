@@ -2,5 +2,6 @@
   "resource": "jucatori",
   "title": "nume",
   "done": "rezerva",
-  "sample": { "post": "mijlocas" }
+  "sample": { "post": "mijlocas", "lot_id": 1 },
+  "categories": "loturi"
 }

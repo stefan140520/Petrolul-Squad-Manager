@@ -5,12 +5,14 @@ import {
   createJucator,
   deleteJucator,
   fetchJucatori,
+  fetchLoturi,
   updateJucator,
 } from "../api.js";
 import styles from "./JucatoriPage.module.css";
 
 export default function JucatoriPage() {
   const [jucatori, setJucatori] = useState([]);
+  const [loturi, setLoturi] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -18,8 +20,15 @@ export default function JucatoriPage() {
     let ignore = false;
     async function load() {
       try {
-        const data = await fetchJucatori();
-        if (!ignore) setJucatori(data);
+        // cele două cereri pleacă în paralel
+        const [dateJucatori, dateLoturi] = await Promise.all([
+          fetchJucatori(),
+          fetchLoturi(),
+        ]);
+        if (!ignore) {
+          setJucatori(dateJucatori);
+          setLoturi(dateLoturi);
+        }
       } catch (err) {
         if (!ignore) setError(err.message);
       } finally {
@@ -34,7 +43,7 @@ export default function JucatoriPage() {
 
   async function handleAdd(jucatorNou) {
     const creat = await createJucator(jucatorNou);
-    setJucatori((prev) => [...prev, creat]);
+    setJucatori((prev) => [creat, ...prev]); // cei mai noi primii, ca la server
   }
 
   async function handleToggle(id) {
@@ -63,7 +72,7 @@ export default function JucatoriPage() {
       <aside className={styles.sidebar}>
         <section className="panel">
           <h2>Adaugă jucător</h2>
-          <JucatorForm onAdd={handleAdd} />
+          <JucatorForm loturi={loturi} onSubmit={handleAdd} />
         </section>
 
         <section className="panel">
@@ -94,7 +103,7 @@ export default function JucatoriPage() {
 
         {error && (
           <p className="error" data-testid="error">
-            Nu am putut încărca datele: {error}. Rulează <code>npm run api</code>?
+            {error}
           </p>
         )}
 

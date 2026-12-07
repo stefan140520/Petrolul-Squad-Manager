@@ -3,10 +3,21 @@ import { POSTURI } from "../constants.js";
 import styles from "./JucatorForm.module.css";
 
 const NUME_MAX = 60;
+const GOL = { nume: "", post: "mijlocas", lot_id: null, rezerva: false };
 
-export default function JucatorForm({ onAdd }) {
-  const [nume, setNume] = useState("");
-  const [post, setPost] = useState("mijlocas");
+// Folosit și la adăugare (pagina cu lotul), și la editare (pagina de detaliu).
+export default function JucatorForm({
+  loturi = [],
+  initial = GOL,
+  onSubmit,
+  submitLabel = "Adaugă jucător",
+  resetDupaSalvare = true,
+  arataStatus = false,
+}) {
+  const [nume, setNume] = useState(initial.nume);
+  const [post, setPost] = useState(initial.post);
+  const [lotId, setLotId] = useState(initial.lot_id);
+  const [rezerva, setRezerva] = useState(initial.rezerva);
   const [eroare, setEroare] = useState("");
   const [trimite, setTrimite] = useState(false);
 
@@ -29,9 +40,13 @@ export default function JucatorForm({ onAdd }) {
     setEroare("");
     setTrimite(true);
     try {
-      await onAdd({ nume: nume.trim(), post, rezerva: false });
-      setNume("");
-      setPost("mijlocas");
+      await onSubmit({ nume: nume.trim(), post, lot_id: lotId, rezerva });
+      if (resetDupaSalvare) {
+        setNume(GOL.nume);
+        setPost(GOL.post);
+        setLotId(GOL.lot_id);
+        setRezerva(GOL.rezerva);
+      }
     } catch (err) {
       setEroare(err.message);
     } finally {
@@ -74,6 +89,37 @@ export default function JucatorForm({ onAdd }) {
         </select>
       </label>
 
+      <label>
+        Lot
+        {/* valorile din select sunt text; se convertesc înapoi în număr sau null */}
+        <select
+          value={lotId ?? ""}
+          onChange={(e) =>
+            setLotId(e.target.value === "" ? null : Number(e.target.value))
+          }
+          data-testid="form-lot_id"
+        >
+          <option value="">Fără lot</option>
+          {loturi.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.nume}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      {arataStatus && (
+        <label className={styles.checkbox}>
+          <input
+            type="checkbox"
+            checked={rezerva}
+            onChange={(e) => setRezerva(e.target.checked)}
+            data-testid="form-rezerva"
+          />
+          Rezervă
+        </label>
+      )}
+
       {eroare && (
         <p className="error" data-testid="form-error">
           {eroare}
@@ -86,7 +132,7 @@ export default function JucatorForm({ onAdd }) {
         disabled={trimite}
         data-testid="form-submit"
       >
-        {trimite ? "Se salvează..." : "Adaugă jucător"}
+        {trimite ? "Se salvează..." : submitLabel}
       </button>
     </form>
   );

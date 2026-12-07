@@ -180,3 +180,24 @@ cd frontend && npm install && npm run dev    # terminal 2, port 5173
 | S9-R5 | no CORS errors in the browser console | [app.js (cors)](LINK_S9_R5) | open console |
 | S9-R6 | README Stage 9 section + AI log | [README.md](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/main/README.md), [ai-log/etapa-09.md](https://github.com/stefan140520/Petrolul-Squad-Manager/blob/main/ai-log/etapa-09.md) | read |
 | S9-R7 | commit "Stage 9" pushed | [Commit Stage 9](https://github.com/stefan140520/Petrolul-Squad-Manager/commit/1e1929ba63eb30eea10ac98ea45effe18bed90f6) | commit history |
+
+## Stage 10: MariaDB and full CRUD
+MariaDB runs in Docker. Data lives in three tables (`users`, `loturi`, `jucatori`),
+with foreign keys, parameterized queries and a LEFT JOIN that brings the squad
+name (`lot_nume`) with every player. Editing and deleting are done on the
+detail page, with the same form used for adding.
+
+```bash
+cp .env.example .env                 # root: passwords for the database container
+docker compose up -d                 # starts MariaDB, runs database/schema.sql
+cd backend && cp .env.example .env   # same DB_USER / DB_PASSWORD / DB_NAME / DB_PORT
+npm install && npm run dev           # terminal 1, port 3001
+cd frontend && npm install && npm run dev    # terminal 2, port 5173
+```
+
+Reset to the test data: `docker compose down -v`, then `docker compose up -d`.
+
+## Status
+- [x] Stage 9: own backend with Express
+- [x] Stage 10: MariaDB and full CRUD
+- [ ] Stage 11: authentication with JWT
